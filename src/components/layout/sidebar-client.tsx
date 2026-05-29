@@ -12,10 +12,12 @@ type SidebarDiscussion = {
   comments_count: number | null;
   views: number | null;
   last_posted_at: string | null;
-  books: {
-    title: string;
-    slug: string;
-  } | null;
+  books:
+    | {
+        title: string;
+        slug: string;
+      }[]
+    | null;
 };
 
 type RecentlyReadBook = {
@@ -24,19 +26,25 @@ type RecentlyReadBook = {
   title: string;
   updated_at: string;
   chapters: { id: string }[] | null;
+  chapter_number?: number | null;
+  last_read_at?: string | null;
 };
 
 type RecentComment = {
   id: string;
   content: string;
   created_at: string;
-  books: {
-    title: string;
-    slug: string;
-  } | null;
-  profiles: {
-    display_name: string | null;
-  } | null;
+  books:
+    | {
+        title: string;
+        slug: string;
+      }[]
+    | null;
+  profiles:
+    | {
+        display_name: string | null;
+      }[]
+    | null;
 };
 
 // map discussion category slugs to Vietnamese labels
@@ -135,7 +143,24 @@ export function SidebarClient({
           .eq("user_id", user.id)
           .order("last_read_at", { ascending: false })
           .limit(5);
-        setRecentBooks(rr || []);
+        const normalizedRecentBooks = (rr || []).flatMap((item: any) => {
+          const book = item.books?.[0];
+          if (!book) return [];
+
+          return [
+            {
+              id: book.id,
+              slug: book.slug,
+              title: book.title,
+              updated_at: book.updated_at,
+              chapters: book.chapters ?? null,
+              chapter_number: item.chapter_number ?? null,
+              last_read_at: item.last_read_at ?? null,
+            },
+          ];
+        });
+
+        setRecentBooks(normalizedRecentBooks);
       } else {
         setRecentBooks(null);
       }
@@ -202,7 +227,7 @@ export function SidebarClient({
                     </span>
                   </div>
                   <div className="mt-1 truncate text-xs text-muted-foreground">
-                    {discussion.books?.title || "Chưa gắn với truyện"}
+                    {discussion.books?.[0]?.title || "Chưa gắn với truyện"}
                   </div>
                 </Link>
               ))
@@ -223,23 +248,20 @@ export function SidebarClient({
             {isAuthenticated ? (
               recentBooks && recentBooks.length > 0 ? (
                 recentBooks.map((item) => {
-                  const b: any = (item as any).books
-                    ? (item as any).books
-                    : item;
-                  const chapterNumber = (item as any).chapter_number;
+                  const recentBookKey = `${item.id}-${item.chapter_number ?? "none"}-${item.last_read_at ?? item.updated_at}`;
                   return (
                     <Link
-                      key={b.id}
-                      href={`/books/${b.slug}`}
+                      key={recentBookKey}
+                      href={`/books/${item.slug}`}
                       className="block rounded-lg border border-transparent px-3 py-2 transition-colors hover:border-accent hover:bg-accent/40"
                     >
                       <div className="truncate font-medium text-foreground">
-                        {b.title}
+                        {item.title}
                       </div>
                       <div className="text-xs text-muted-foreground">
-                        {chapterNumber
-                          ? `Chương ${chapterNumber} · ${formatRelativeTime((item as any).last_read_at || b.updated_at)}`
-                          : `${b.chapters?.length || 0} chương · ${formatRelativeTime(b.updated_at)}`}
+                        {item.chapter_number
+                          ? `Chương ${item.chapter_number} · ${formatRelativeTime(item.last_read_at || item.updated_at)}`
+                          : `${item.chapters?.length || 0} chương · ${formatRelativeTime(item.updated_at)}`}
                       </div>
                     </Link>
                   );
@@ -271,7 +293,9 @@ export function SidebarClient({
                 <Link
                   key={comment.id}
                   href={
-                    comment.books ? `/books/${comment.books.slug}` : "/books"
+                    comment.books?.[0]
+                      ? `/books/${comment.books[0].slug}`
+                      : "/books"
                   }
                   className="block rounded-lg border border-transparent px-3 py-2 transition-colors hover:border-accent hover:bg-accent/40"
                 >
@@ -279,12 +303,14 @@ export function SidebarClient({
                     {comment.content}
                   </div>
                   <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
-                    <span>{comment.profiles?.display_name || "Ẩn danh"}</span>
+                    <span>
+                      {comment.profiles?.[0]?.display_name || "Ẩn danh"}
+                    </span>
                     <span>{formatRelativeTime(comment.created_at)}</span>
                   </div>
-                  {comment.books && (
+                  {comment.books?.[0] && (
                     <div className="mt-1 truncate text-xs text-muted-foreground">
-                      {comment.books.title}
+                      {comment.books[0].title}
                     </div>
                   )}
                 </Link>

@@ -30,7 +30,7 @@ export async function Sidebar() {
 
   let recentBooksData = null;
   const isAuthenticated = Boolean(user);
-  if (isAuthenticated) {
+  if (user) {
     const { data } = await supabase
       .from("recent_reads")
       .select(

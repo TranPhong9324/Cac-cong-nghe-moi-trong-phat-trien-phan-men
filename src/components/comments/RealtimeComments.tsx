@@ -55,7 +55,10 @@ export function RealtimeComments({
             .single();
 
           const newCommentWithProfile: CommentItem = {
-            ...payload.new,
+            id: payload.new.id,
+            author_id: payload.new.author_id,
+            content: payload.new.content,
+            created_at: payload.new.created_at,
             profiles: profile,
           };
 

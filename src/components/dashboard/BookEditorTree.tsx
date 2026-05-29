@@ -60,6 +60,7 @@ export function BookEditorTree({
   const activeBook = activePanel === "book";
   const selectedChapter =
     chapters.find((chapter) => chapter.id === activeChapterId) || null;
+  const menuTarget = menu?.target ?? null;
 
   return (
     <div className="h-fit rounded-xl border bg-white shadow-sm">
@@ -182,13 +183,13 @@ export function BookEditorTree({
         </div>
       </div>
 
-      {menu && (
+      {menu && menuTarget && (
         <div
           className="fixed z-50 min-w-44 rounded-md border bg-white p-1 shadow-lg"
           style={{ left: menu.x, top: menu.y }}
           onClick={(event) => event.stopPropagation()}
         >
-          {menu.target?.type === "book" ? (
+          {menuTarget.type === "book" ? (
             <>
               <Link
                 href={`?panel=book`}
@@ -208,7 +209,7 @@ export function BookEditorTree({
           ) : (
             <>
               <Link
-                href={`?panel=chapter&chapterId=${menu.target.chapterId}`}
+                href={`?panel=chapter&chapterId=${menuTarget.chapterId}`}
                 className="flex items-center gap-2 rounded px-3 py-2 text-sm hover:bg-slate-100"
                 onClick={() => setMenu(null)}
               >
@@ -226,9 +227,10 @@ export function BookEditorTree({
                 type="button"
                 className="flex w-full items-center gap-2 rounded px-3 py-2 text-sm text-red-600 hover:bg-red-50"
                 onClick={() => {
+                  const chapterId = menuTarget.chapterId;
                   setMenu(null);
                   const form = document.getElementById(
-                    `delete-chapter-${menu.target.chapterId}`,
+                    `delete-chapter-${chapterId}`,
                   ) as HTMLFormElement | null;
                   form?.requestSubmit();
                 }}

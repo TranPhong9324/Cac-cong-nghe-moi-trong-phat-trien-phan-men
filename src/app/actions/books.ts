@@ -24,15 +24,13 @@ function getBooleanFlag(formData: FormData, key: string) {
   return formData.get(key) === "on";
 }
 
-export async function createBook(formData: FormData) {
+export async function createBook(formData: FormData): Promise<void> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    return { error: "Must be logged in to create a book" };
-  }
+  if (!user) throw new Error("Must be logged in to create a book");
 
   const title = formData.get("title") as string;
   const slug = slugifyTitle(title);
@@ -100,9 +98,7 @@ export async function createBook(formData: FormData) {
     .select()
     .single();
 
-  if (error) {
-    return { error: error.message };
-  }
+  if (error) throw new Error(error.message);
 
   if (book && genreIds.length > 0) {
     await supabase
@@ -117,12 +113,12 @@ export async function createBook(formData: FormData) {
   redirect(`/dashboard/books/${book.id}`);
 }
 
-export async function editBook(formData: FormData) {
+export async function editBook(formData: FormData): Promise<void> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "Unauthorized" };
+  if (!user) throw new Error("Unauthorized");
 
   const bookId = formData.get("bookId") as string;
   const title = formData.get("title") as string;
@@ -190,7 +186,7 @@ export async function editBook(formData: FormData) {
     .eq("id", bookId)
     .eq("author_id", user.id); // Ensure security
 
-  if (error) return { error: error.message };
+  if (error) throw new Error(error.message);
 
   // Update category
   await supabase.from("book_genres").delete().eq("book_id", bookId);
@@ -207,7 +203,7 @@ export async function editBook(formData: FormData) {
   redirect(`/dashboard/books/${bookId}`);
 }
 
-export async function deleteBook(formData: FormData) {
+export async function deleteBook(formData: FormData): Promise<void> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -234,7 +230,7 @@ export async function addChapter(formData: FormData) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Unauthorized" };
+  if (!user) throw new Error("Unauthorized");
 
   const bookId = formData.get("bookId") as string;
   const title = formData.get("title") as string;
@@ -248,13 +244,13 @@ export async function addChapter(formData: FormData) {
     .eq("id", bookId)
     .eq("author_id", user.id)
     .single();
-  if (!book) return { error: "Book not found or unauthorized" };
+  if (!book) throw new Error("Book not found or unauthorized");
 
   const { error } = await supabase
     .from("chapters")
     .insert({ book_id: bookId, chapter_number: chapterNumber, title, content });
 
-  if (error) return { error: error.message };
+  if (error) throw new Error(error.message);
 
   revalidatePath(`/dashboard/books/${bookId}`);
   redirect(`/dashboard/books/${bookId}`);
@@ -265,7 +261,7 @@ export async function editChapter(formData: FormData) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "Unauthorized" };
+  if (!user) throw new Error("Unauthorized");
 
   const chapterId = formData.get("chapterId") as string;
   const bookId = formData.get("bookId") as string;
@@ -280,25 +276,25 @@ export async function editChapter(formData: FormData) {
     .eq("id", bookId)
     .eq("author_id", user.id)
     .single();
-  if (!book) return { error: "Book not found or unauthorized" };
+  if (!book) throw new Error("Book not found or unauthorized");
 
   const { error } = await supabase
     .from("chapters")
     .update({ chapter_number: chapterNumber, title, content })
     .eq("id", chapterId);
 
-  if (error) return { error: error.message };
+  if (error) throw new Error(error.message);
 
   revalidatePath(`/dashboard/books/${bookId}`);
   redirect(`/dashboard/books/${bookId}`);
 }
 
-export async function deleteChapter(formData: FormData) {
+export async function deleteChapter(formData: FormData): Promise<void> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "Unauthorized" };
+  if (!user) throw new Error("Unauthorized");
 
   const chapterId = formData.get("chapterId") as string;
   const bookId = formData.get("bookId") as string;
@@ -310,26 +306,26 @@ export async function deleteChapter(formData: FormData) {
     .eq("id", bookId)
     .eq("author_id", user.id)
     .single();
-  if (!book) return { error: "Book not found or unauthorized" };
+  if (!book) throw new Error("Book not found or unauthorized");
 
   const { error } = await supabase
     .from("chapters")
     .delete()
     .eq("id", chapterId);
-
-  if (error) return { error: error.message };
+  if (!user) throw new Error("Unauthorized");
+  if (error) throw new Error(error.message);
 
   revalidatePath(`/dashboard/books/${bookId}`);
   redirect(`/dashboard/books/${bookId}`);
 }
 
-export async function reorderChapter(formData: FormData) {
+export async function reorderChapter(formData: FormData): Promise<void> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return { error: "Unauthorized" };
+  if (!user) throw new Error("Unauthorized");
 
   const bookId = formData.get("bookId") as string;
   const chapterId = formData.get("chapterId") as string;
@@ -342,7 +338,7 @@ export async function reorderChapter(formData: FormData) {
     .eq("author_id", user.id)
     .single();
 
-  if (!book) return { error: "Book not found or unauthorized" };
+  if (!book) throw new Error("Book not found or unauthorized");
 
   const { data: chapters, error } = await supabase
     .from("chapters")
@@ -350,7 +346,7 @@ export async function reorderChapter(formData: FormData) {
     .eq("book_id", bookId)
     .order("chapter_number", { ascending: true });
 
-  if (error) return { error: error.message };
+  if (error) throw new Error(error.message);
 
   const currentIndex =
     chapters?.findIndex((chapter) => chapter.id === chapterId) ?? -1;
@@ -361,7 +357,7 @@ export async function reorderChapter(formData: FormData) {
     targetIndex < 0 ||
     targetIndex >= (chapters?.length ?? 0)
   ) {
-    return { error: "Cannot reorder chapter in that direction" };
+    throw new Error("Cannot reorder chapter in that direction");
   }
 
   const currentChapter = chapters[currentIndex];
@@ -373,21 +369,21 @@ export async function reorderChapter(formData: FormData) {
     .update({ chapter_number: temporaryNumber })
     .eq("id", currentChapter.id);
 
-  if (firstUpdateError) return { error: firstUpdateError.message };
+  if (firstUpdateError) throw new Error(firstUpdateError.message);
 
   const { error: secondUpdateError } = await supabase
     .from("chapters")
     .update({ chapter_number: currentChapter.chapter_number })
     .eq("id", targetChapter.id);
 
-  if (secondUpdateError) return { error: secondUpdateError.message };
+  if (secondUpdateError) throw new Error(secondUpdateError.message);
 
   const { error: thirdUpdateError } = await supabase
     .from("chapters")
     .update({ chapter_number: targetChapter.chapter_number })
     .eq("id", currentChapter.id);
 
-  if (thirdUpdateError) return { error: thirdUpdateError.message };
+  if (thirdUpdateError) throw new Error(thirdUpdateError.message);
 
   revalidatePath(`/dashboard/books/${bookId}`);
   redirect(`/dashboard/books/${bookId}`);

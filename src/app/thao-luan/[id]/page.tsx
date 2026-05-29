@@ -80,12 +80,16 @@ export default async function DiscussionDetailPage({
     .eq("discussion_id", discussion.id)
     .order("created_at", { ascending: false });
 
-  const authorName = discussion.profiles?.display_name || "Ẩn danh";
+  const authorProfile = discussion.profiles?.[0] || null;
+  const authorName = authorProfile?.display_name || "Ẩn danh";
 
   return (
     <div className="container mx-auto px-4 py-6 md:px-8">
       <div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
-        <Link href="/" className="inline-flex items-center gap-1 hover:text-primary">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1 hover:text-primary"
+        >
           <Home className="h-4 w-4" />
           Trang chủ
         </Link>
@@ -98,7 +102,9 @@ export default async function DiscussionDetailPage({
       <div className="mb-6 overflow-hidden rounded-2xl border bg-background shadow-sm">
         <div className="border-b bg-muted/20 px-6 py-4">
           <div className="flex items-center justify-between gap-3">
-            <h1 className="text-2xl font-bold md:text-3xl">Thảo luận / Bài viết</h1>
+            <h1 className="text-2xl font-bold md:text-3xl">
+              Thảo luận / Bài viết
+            </h1>
             <Link
               href="/thao-luan/create"
               className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
@@ -115,7 +121,9 @@ export default async function DiscussionDetailPage({
             </div>
             <div className="flex-1">
               <div className="mb-2 flex flex-wrap items-center gap-3">
-                <h2 className="text-2xl font-bold text-foreground">{discussion.title}</h2>
+                <h2 className="text-2xl font-bold text-foreground">
+                  {discussion.title}
+                </h2>
                 {discussion.is_pinned ? (
                   <span className="rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-600">
                     Ghim
@@ -129,18 +137,22 @@ export default async function DiscussionDetailPage({
               <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                 <div className="inline-flex items-center gap-2 rounded-full bg-muted/50 px-3 py-1">
                   <div className="h-8 w-8 overflow-hidden rounded-full bg-sky-200">
-                    {discussion.profiles?.avatar_url ? (
+                    {authorProfile?.avatar_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={discussion.profiles.avatar_url}
+                        src={authorProfile.avatar_url}
                         alt={authorName}
                         className="h-full w-full object-cover"
                       />
                     ) : null}
                   </div>
                   <div className="leading-tight">
-                    <div className="font-semibold text-foreground">{authorName}</div>
-                    <div className="text-xs">{formatRelative(discussion.created_at)}</div>
+                    <div className="font-semibold text-foreground">
+                      {authorName}
+                    </div>
+                    <div className="text-xs">
+                      {formatRelative(discussion.created_at)}
+                    </div>
                   </div>
                 </div>
 
