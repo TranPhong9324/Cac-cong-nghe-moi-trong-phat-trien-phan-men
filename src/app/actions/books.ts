@@ -212,7 +212,7 @@ export async function deleteBook(formData: FormData) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "Unauthorized" };
+  if (!user) throw new Error("Unauthorized");
 
   const bookId = formData.get("bookId") as string;
 
@@ -222,7 +222,7 @@ export async function deleteBook(formData: FormData) {
     .eq("id", bookId)
     .eq("author_id", user.id);
 
-  if (error) return { error: error.message };
+  if (error) throw new Error(error.message);
 
   revalidatePath("/dashboard");
   redirect("/dashboard");
